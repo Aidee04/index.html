@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Desempeño</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Emojis -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .bg-custom-blue {
+            background-color: #2a6aff;
+        }
+        .text-custom-orange {
+            color: #ff8500;
+        }
+        .progress-bar-container {
+            height: 10px;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #ff8500;
+            transition: width 0.5s ease-in-out;
+        }
+        .tab-button.active {
+            border-bottom: 2px solid #2a6aff;
+            color: #2a6aff;
+        }
+    </style>
+</head>
+<body class="bg-custom-blue flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div id="app-container" class="w-full max-w-4xl bg-white rounded-2xl shadow-xl p-8 transition-all duration-500 ease-in-out">
+        <!-- Login Screen -->
+        <div id="login-screen" class="flex flex-col items-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-custom-blue mb-2">Evaluación Modular – Departamento de Servicios Estudiantiles</h1>
+            <p class="text-md md:text-lg text-gray-600 mb-8">Módulo M8, Agosto 2025 🗓️</p>
+            <p class="text-center text-gray-700 mb-6 text-lg">Consulta tu desempeño del módulo de manera detallada ingresando tu usuario Vici 🔍</p>
+
+            <div class="w-full max-w-md">
+                <div class="mb-4">
+                    <label for="user-input" class="block text-gray-700 font-bold mb-2">Usuario:</label>
+                    <input type="text" id="user-input" placeholder="Ejemplo: Asesor01" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-custom-blue">
+                </div>
+                <button onclick="checkUser()" class="w-full bg-custom-blue hover:bg-opacity-90 text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 transform hover:scale-105 shadow-lg">
+                    Consultar mi Evaluación ✨
+                </button>
+            </div>
+        </div>
+
+        <!-- Evaluation Screen (Hidden by default) -->
+        <div id="evaluation-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl md:text-3xl font-bold text-custom-blue">Resultados de Evaluación 📝</h2>
+                <button onclick="goBack()" class="flex items-center text-gray-500 hover:text-custom-orange transition duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i> Volver
+                </button>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-gray-200 mb-6">
+                <button class="tab-button active flex-1 py-3 px-4 text-center text-gray-600 font-semibold text-sm md:text-base hover:text-custom-blue transition duration-200" onclick="showTab('general')">Resumen General 📈</button>
+                <button class="tab-button flex-1 py-3 px-4 text-center text-gray-600 font-semibold text-sm md:text-base hover:text-custom-blue transition duration-200" onclick="showTab('trends')">Tendencias 📊</button>
+                <button class="tab-button flex-1 py-3 px-4 text-center text-gray-600 font-semibold text-sm md:text-base hover:text-custom-blue transition duration-200" onclick="showTab('badges')">Insignias 🎖️</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="tab-content">
+                <!-- Resumen General Tab -->
+                <div id="general-tab" class="tab-pane">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                            <h3 class="font-bold text-custom-blue text-lg mb-2">Calificación General 🌟</h3>
+                            <div class="progress-bar-container">
+                                <div id="general-score-bar" class="progress-bar rounded-full" style="width: 0%;"></div>
+                            </div>
+                            <span id="general-score-text" class="text-custom-orange font-bold text-xl mt-2 block">0%</span>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                            <h3 class="font-bold text-custom-blue text-lg mb-2">Meta de Llamadas 📞</h3>
+                            <div class="progress-bar-container">
+                                <div id="calls-goal-bar" class="progress-bar rounded-full" style="width: 0%;"></div>
+                            </div>
+                            <span id="calls-goal-text" class="text-custom-orange font-bold text-xl mt-2 block">0%</span>
+                        </div>
+                    </div>
+                    
+                    <h3 class="font-bold text-custom-blue text-xl mb-4">Criterios de Evaluación ✅</h3>
+                    <div id="evaluation-criteria" class="space-y-4">
+                        <!-- Criteria will be dynamically added here -->
+                    </div>
+
+                    <div class="mt-8">
+                        <h3 class="font-bold text-custom-blue text-xl mb-4">Comentarios Generales del Supervisor 💬</h3>
+                        <textarea id="general-comments" class="w-full p-4 border rounded-xl shadow-inner resize-none h-32 focus:outline-none focus:ring-2 focus:ring-custom-orange" readonly></textarea>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <button onclick="openDetails()" class="bg-custom-orange hover:bg-opacity-90 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 transform hover:scale-105 shadow-lg">
+                            Detalles de Evaluación 📄
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tendencias Tab -->
+                <div id="trends-tab" class="tab-pane hidden">
+                    <h3 class="font-bold text-custom-blue text-xl mb-4">Evolución de Desempeño Anual 📈</h3>
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner mb-6">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                            <h3 class="font-bold text-custom-blue text-lg mb-2">Métricas Destacadas del Mes ✨</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <h4 class="font-semibold">La mayor mejora:</h4>
+                                    <p id="major-improvement-text" class="text-gray-700"></p>
+                                    <textarea id="major-improvement-comment" class="w-full p-2 mt-2 border rounded-xl shadow-inner resize-none h-16" readonly></textarea>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold">Área Crítica:</h4>
+                                    <p id="critical-area-text" class="text-gray-700"></p>
+                                    <textarea id="critical-area-comment" class="w-full p-2 mt-2 border rounded-xl shadow-inner resize-none h-16" readonly></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                            <h3 class="font-bold text-custom-blue text-lg mb-2">Comparativa Últimos 3 Meses 📊</h3>
+                            <div id="last-3-months-comparison">
+                                <!-- Comparison data will be added here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Insignias Tab -->
+                <div id="badges-tab" class="tab-pane hidden">
+                    <h3 class="font-bold text-custom-blue text-xl mb-4">Tus Insignias 🏆</h3>
+                    <div id="earned-badges" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-8">
+                        <!-- Earned badges will be dynamically added here -->
+                    </div>
+
+                    <h3 class="font-bold text-custom-blue text-xl mb-4">Próximas Insignias 🚀</h3>
+                    <div id="upcoming-badges" class="space-y-4">
+                        <!-- Upcoming badges (strengths/opportunities) will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Box -->
+    <div id="message-box" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-80 text-center">
+            <p id="message-content" class="text-lg font-semibold mb-4"></p>
+            <button onclick="closeMessage()" class="bg-custom-blue text-white py-2 px-4 rounded-lg hover:bg-opacity-90">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const users = {
+            "Asesor01": {
+                generalScore: 87,
+                callsGoal: 95,
+                criteria: {
+                    "Retención": { percentage: 92, comment: "Excelente seguimiento y proactividad." },
+                    "Reincorporación": { percentage: 85, comment: "Necesita mejorar el contacto en tiempo y forma." },
+                    "Procesos": { percentage: 78, comment: "Asegurar la documentación completa." },
+                    "Llamada": { percentage: 93, comment: "Excelente tono y escucha activa." },
+                    "WhatsApp": { percentage: 88, comment: "Mantener la calidad en las respuestas." },
+                    "Correo electrónico": { percentage: 82, comment: "Redacción clara y concisa." },
+                    "Viva Engage": { percentage: 95, comment: "Participación activa y colaborativa." },
+                    "Actividades administrativas": { percentage: 90, comment: "Documentación en tiempo y forma." }
+                },
+                generalComments: "Carlos ha mostrado un excelente desempeño este mes. Su atención al cliente es destacable y sigue los protocolos de manera consistente. Debe mejorar en los tiempos de respuesta para alcanzar los objetivos del equipo.",
+                trendsData: {
+                    labels: ['Dic', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago'],
+                    data: [75, 78, 80, 83, 85, 87, 86, 88, 87]
+                },
+                last3Months: [
+                    { month: 'Junio', score: 86, change: '-1' },
+                    { month: 'Julio', score: 88, change: '+1' },
+                    { month: 'Agosto', score: 87, change: '0' }
+                ],
+                majorImprovement: { text: "Calidad de Atención", comment: "+8% desde Febrero" },
+                criticalArea: { text: "Tiempo de Respuesta", comment: "-2% desde Agosto" },
+                badges: [
+                    { name: "Precisión en Calidad 🎯", description: "Por mantener un 90% o más en calidad en llamadas." },
+                    { name: "Solucionador(a) 💡", description: "Por resolver más de 10 casos complejos este mes." },
+                    { name: "Proactivo(s) 💪", description: "Por anticiparse a las necesidades de los estudiantes." }
+                ],
+                upcomingBadges: {
+                    strengths: ["Seguimiento de protocolos", "Comunicación efectiva", "Resolución de problemas"],
+                    opportunities: ["Tiempos de respuesta", "Incremento de reincorporaciones", "Conocimiento de nuevos productos"]
+                }
+            },
+            "Asesor02": {
+                generalScore: 75,
+                callsGoal: 80,
+                criteria: {
+                    "Retención": { percentage: 70, comment: "Necesita mejorar el contacto con los estudiantes en riesgo." },
+                    "Reincorporación": { percentage: 65, comment: "Falta seguimiento en el proceso de reincorporación." },
+                    "Procesos": { percentage: 85, comment: "Buen manejo de los procesos administrativos." },
+                    "Llamada": { percentage: 78, comment: "Mejorar la claridad en la comunicación." },
+                    "WhatsApp": { percentage: 70, comment: "Respuesta más rápida a los mensajes." },
+                    "Correo electrónico": { percentage: 80, comment: "Buena redacción, pero puede ser más conciso." },
+                    "Viva Engage": { percentage: 75, comment: "Aumentar la participación en los foros." },
+                    "Actividades administrativas": { percentage: 90, comment: "Excelente en la gestión de documentos." }
+                },
+                generalComments: "Juanita ha tenido un desempeño aceptable, destacando en el manejo de procesos y actividades administrativas. Es importante que se enfoque en mejorar la retención y reincorporación, así como en la rapidez de respuesta en WhatsApp.",
+                trendsData: {
+                    labels: ['Dic', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago'],
+                    data: [70, 72, 74, 76, 75, 78, 77, 75, 75]
+                },
+                last3Months: [
+                    { month: 'Junio', score: 77, change: '-2' },
+                    { month: 'Julio', score: 75, change: '0' },
+                    { month: 'Agosto', score: 75, change: '0' }
+                ],
+                majorImprovement: { text: "Actividades Administrativas", comment: "+5% desde el mes pasado" },
+                criticalArea: { text: "Reincorporación", comment: "-3% desde Julio" },
+                badges: [
+                    { name: "Maestro(a) de Procesos ⚙️", description: "Por un manejo impecable de los procedimientos administrativos." }
+                ],
+                upcomingBadges: {
+                    strengths: ["Gestión administrativa", "Seguimiento de tareas", "Colaboración en equipo"],
+                    opportunities: ["Retención de estudiantes", "Comunicación telefónica", "Participación en foros"]
+                }
+            },
+            "Asesor03": {
+                generalScore: 92,
+                callsGoal: 100,
+                criteria: {
+                    "Retención": { percentage: 95, comment: "Proactiva en la identificación de estudiantes en riesgo." },
+                    "Reincorporación": { percentage: 98, comment: "Excelente en el seguimiento y cierre de casos." },
+                    "Procesos": { percentage: 90, comment: "Buen manejo de los procesos, sin errores." },
+                    "Llamada": { percentage: 99, comment: "Comunicación fluida y empática." },
+                    "WhatsApp": { percentage: 95, comment: "Respuestas claras y rápidas." },
+                    "Correo electrónico": { percentage: 96, comment: "Excelente redacción y seguimiento." },
+                    "Viva Engage": { percentage: 100, comment: "Gran participación y liderazgo." },
+                    "Actividades administrativas": { percentage: 92, comment: "Cumple con todos los plazos." }
+                },
+                generalComments: "María es un ejemplo para el equipo. Su desempeño es excepcional en todas las áreas, destacando especialmente en su proactividad y liderazgo. Sigue así.",
+                trendsData: {
+                    labels: ['Dic', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago'],
+                    data: [85, 88, 90, 91, 93, 92, 94, 93, 92]
+                },
+                last3Months: [
+                    { month: 'Junio', score: 94, change: '-2' },
+                    { month: 'Julio', score: 93, change: '-1' },
+                    { month: 'Agosto', score: 92, change: '-1' }
+                ],
+                majorImprovement: { text: "Reincorporación", comment: "+5% desde el mes pasado" },
+                criticalArea: { text: "Ninguna", comment: "Desempeño consistente y excepcional." },
+                badges: [
+                    { name: "Precisión en Calidad 🎯", description: "Por mantener un 90% o más en calidad en llamadas." },
+                    { name: "Solucionador(a) 💡", description: "Por resolver más de 10 casos complejos este mes." },
+                    { name: "Proactivo(s) 💪", description: "Por anticiparse a las necesidades de los estudiantes." },
+                    { name: "Líder 🥇", description: "Por ser un modelo a seguir para el equipo." }
+                ],
+                upcomingBadges: {
+                    strengths: ["Liderazgo", "Empatía", "Habilidad para resolver problemas"],
+                    opportunities: ["No se encontraron áreas de oportunidad significativas."]
+                }
+            }
+            // Agrega el resto de usuarios aquí
+        };
+
+        const availableUsers = [
+            "Asesor01", "Asesor02", "Asesor03", "Asesor04", "Asesor05", "Asesor06", "Asesor07", "Asesor08", "Asesor09", "Asesor10", "Asesor11", "Asesor12", "Asesor13", "Asesor14", "Asesor15", "Asesor16", "Asesor17", "Asesor18"
+        ];
+        
+        let currentChart = null;
+
+        function showMessage(message) {
+            document.getElementById('message-content').innerText = message;
+            document.getElementById('message-box').classList.remove('hidden');
+        }
+
+        function closeMessage() {
+            document.getElementById('message-box').classList.add('hidden');
+        }
+
+        function checkUser() {
+            const userInput = document.getElementById('user-input').value.trim();
+            if (availableUsers.includes(userInput)) {
+                loadEvaluationData(userInput);
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('evaluation-screen').classList.remove('hidden');
+            } else {
+                showMessage("Usuario no válido. Por favor, revisa el nombre e intenta de nuevo.");
+            }
+        }
+
+        function goBack() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('evaluation-screen').classList.add('hidden');
+            document.getElementById('user-input').value = '';
+        }
+
+        function showTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-pane');
+            tabs.forEach(tab => tab.classList.add('hidden'));
+            document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+            
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.tab-button[onclick*="'${tabId}'"]`).classList.add('active');
+
+            if (tabId === 'trends') {
+                updateChart();
+            }
+        }
+
+        function loadEvaluationData(user) {
+            const data = users[user] || users['Asesor01']; // Default to Asesor01 if data is missing
+            
+            // Resumen General
+            document.getElementById('general-score-bar').style.width = `${data.generalScore}%`;
+            document.getElementById('general-score-text').innerText = `${data.generalScore}%`;
+            document.getElementById('calls-goal-bar').style.width = `${data.callsGoal}%`;
+            document.getElementById('calls-goal-text').innerText = `${data.callsGoal}%`;
+
+            const criteriaContainer = document.getElementById('evaluation-criteria');
+            criteriaContainer.innerHTML = '';
+            for (const key in data.criteria) {
+                const criterion = data.criteria[key];
+                criteriaContainer.innerHTML += `
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                        <h4 class="font-semibold text-gray-700">${key} <span class="text-custom-orange ml-2">${criterion.percentage}% de logro</span></h4>
+                        <p class="text-sm text-gray-500 mt-2">Comentario del supervisor: ${criterion.comment}</p>
+                    </div>
+                `;
+            }
+            document.getElementById('general-comments').value = data.generalComments;
+
+            // Tendencias
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            if (currentChart) {
+                currentChart.destroy();
+            }
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.trendsData.labels,
+                    datasets: [{
+                        label: 'Calificación General',
+                        data: data.trendsData.data,
+                        borderColor: '#2a6aff',
+                        backgroundColor: 'rgba(42, 106, 255, 0.2)',
+                        tension: 0.4,
+                        pointBackgroundColor: '#ff8500',
+                        pointBorderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+
+            const comparisonContainer = document.getElementById('last-3-months-comparison');
+            comparisonContainer.innerHTML = '';
+            data.last3Months.forEach(item => {
+                const arrow = item.change > 0 ? '🔺' : (item.change < 0 ? '🔻' : '➡️');
+                const color = item.change > 0 ? 'text-green-500' : (item.change < 0 ? 'text-red-500' : 'text-gray-500');
+                comparisonContainer.innerHTML += `
+                    <div class="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm mb-2">
+                        <span class="font-semibold text-gray-700">${item.month}</span>
+                        <div class="flex items-center">
+                            <span class="font-bold text-lg text-custom-blue mr-2">${item.score}</span>
+                            <span class="${color}">${arrow} ${Math.abs(item.change)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('major-improvement-text').innerText = data.majorImprovement.text;
+            document.getElementById('major-improvement-comment').value = data.majorImprovement.comment;
+            document.getElementById('critical-area-text').innerText = data.criticalArea.text;
+            document.getElementById('critical-area-comment').value = data.criticalArea.comment;
+
+            // Insignias
+            const earnedBadgesContainer = document.getElementById('earned-badges');
+            earnedBadgesContainer.innerHTML = '';
+            data.badges.forEach(badge => {
+                earnedBadgesContainer.innerHTML += `
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner text-center">
+                        <div class="text-4xl mb-2">🏆</div>
+                        <h4 class="font-bold text-custom-blue">${badge.name}</h4>
+                        <p class="text-sm text-gray-500">${badge.description}</p>
+                    </div>
+                `;
+            });
+
+            const upcomingBadgesContainer = document.getElementById('upcoming-badges');
+            upcomingBadgesContainer.innerHTML = '';
+            if (data.upcomingBadges.strengths.length > 0) {
+                 upcomingBadgesContainer.innerHTML += `
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                        <h4 class="font-bold text-custom-blue flex items-center">
+                            <i class="fas fa-arrow-up text-green-500 mr-2"></i>
+                            Fortalezas:
+                        </h4>
+                        <ul class="list-disc list-inside mt-2 text-gray-700">
+                            ${data.upcomingBadges.strengths.map(s => `<li>${s}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+             if (data.upcomingBadges.opportunities.length > 0) {
+                 upcomingBadgesContainer.innerHTML += `
+                    <div class="bg-gray-100 p-4 rounded-xl shadow-inner">
+                        <h4 class="font-bold text-custom-blue flex items-center">
+                            <i class="fas fa-arrow-down text-red-500 mr-2"></i>
+                            Áreas de Oportunidad:
+                        </h4>
+                        <ul class="list-disc list-inside mt-2 text-gray-700">
+                            ${data.upcomingBadges.opportunities.map(o => `<li>${o}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+        
+        function updateChart() {
+            if (currentChart) {
+                currentChart.update();
+            }
+        }
+
+        function openDetails() {
+            window.open('https://www.cnci.edu.mx/detalles-evaluacion', '_blank');
+        }
+    </script>
+</body>
+</html>
